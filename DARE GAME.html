@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dare Selector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #7048e8;
+        --primary-dark: #5a3bd1;
+        --accent: #f6f2ff;
+        --text: #2d1b69;
+        --muted: #8b79c9;
+        --card-shadow: 0 24px 48px rgba(90, 59, 209, 0.18);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: radial-gradient(circle at top, #f8f6ff, #ece9ff 45%, #ffffff 90%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+      }
+
+      .app-shell {
+        width: min(960px, 100%);
+        background: #fff;
+        border-radius: 28px;
+        box-shadow: var(--card-shadow);
+        display: grid;
+        gap: 32px;
+        padding: 48px clamp(24px, 5vw, 56px);
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: clamp(28px, 5vw, 40px);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      header p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+      }
+
+      input[type="text"] {
+        padding: 14px 18px;
+        border-radius: 16px;
+        border: 1px solid rgba(90, 59, 209, 0.2);
+        font-size: 16px;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+        outline: none;
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(112, 72, 232, 0.12);
+      }
+
+      button {
+        border: none;
+        border-radius: 16px;
+        padding: 14px 24px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 120ms ease, box-shadow 120ms ease, background 160ms ease;
+      }
+
+      .primary-btn {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(112, 72, 232, 0.28);
+      }
+
+      .primary-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(112, 72, 232, 0.34);
+      }
+
+      .secondary-btn {
+        background: var(--accent);
+        color: var(--primary-dark);
+      }
+
+      .secondary-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(112, 72, 232, 0.18);
+      }
+
+      .names-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 12px;
+      }
+
+      .name-chip {
+        padding: 12px 16px;
+        border-radius: 18px;
+        background: var(--accent);
+        color: var(--primary-dark);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: transform 120ms ease, background 160ms ease, box-shadow 160ms ease;
+      }
+
+      .name-chip span {
+        flex: 1;
+      }
+
+      .name-chip svg {
+        margin-left: 8px;
+        width: 18px;
+        height: 18px;
+        opacity: 0.6;
+        transition: opacity 160ms ease;
+      }
+
+      .name-chip:hover svg {
+        opacity: 1;
+      }
+
+      .name-chip.selected {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        box-shadow: 0 14px 30px rgba(112, 72, 232, 0.32);
+      }
+
+      .name-chip.selected svg {
+        opacity: 1;
+      }
+
+      .empty-state {
+        background: var(--accent);
+        border-radius: 20px;
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: flex-end;
+      }
+
+      .result-card {
+        border-radius: 24px;
+        padding: clamp(24px, 5vw, 32px);
+        background: linear-gradient(135deg, rgba(112, 72, 232, 0.92), rgba(90, 59, 209, 0.98));
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(90, 59, 209, 0.3);
+      }
+
+      .result-card::after {
+        content: "";
+        position: absolute;
+        inset: 20% -30% -20% -30%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 55%);
+        transform: rotate(-8deg);
+      }
+
+      .result-card h2 {
+        margin: 0 0 14px;
+        font-size: clamp(22px, 4vw, 28px);
+        position: relative;
+      }
+
+      .result-card p {
+        margin: 0;
+        font-size: clamp(18px, 4vw, 22px);
+        font-weight: 500;
+        line-height: 1.4;
+        position: relative;
+      }
+
+      .result-card span {
+        display: inline-block;
+        margin-bottom: 4px;
+        font-size: 14px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        opacity: 0.8;
+      }
+
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+        text-align: right;
+      }
+
+      footer a {
+        color: inherit;
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      @media (max-width: 640px) {
+        .input-row {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          justify-content: center;
+        }
+
+        .actions button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header>
+        <h1>Dare Selector</h1>
+        <p>Add your friends, pick someone special, and unleash a daring challenge.</p>
+      </header>
+
+      <section>
+        <div class="input-row">
+          <input
+            id="nameInput"
+            type="text"
+            placeholder="Type a name and press Add"
+            autocomplete="off"
+          />
+          <button class="primary-btn" id="addBtn">Add Name</button>
+        </div>
+      </section>
+
+      <section>
+        <div id="namesContainer" class="names-list" aria-live="polite"></div>
+        <div id="emptyState" class="empty-state">
+          No names added yet. Start by adding a few friends above.
+        </div>
+      </section>
+
+      <section class="actions">
+        <button class="secondary-btn" id="randomPickBtn">Lucky Spin</button>
+        <button class="primary-btn" id="dareBtn">Give Dare</button>
+      </section>
+
+      <section id="resultSection" class="result-card" hidden>
+        <span>Dare Time</span>
+        <h2 id="selectedName"></h2>
+        <p id="dareText"></p>
+      </section>
+
+      <footer>
+        Built for spontaneous fun — refresh to start over.
+      </footer>
+    </div>
+
+    <template id="chipTemplate">
+      <button class="name-chip" type="button">
+        <span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M4.47 12.47 9.53 17.53 19.53 7.53 18.47 6.47 9.53 15.41 5.53 11.41z"
+          />
+        </svg>
+      </button>
+    </template>
+
+    <script>
+      (function () {
+        const nameInput = document.getElementById("nameInput");
+        const addBtn = document.getElementById("addBtn");
+        const namesContainer = document.getElementById("namesContainer");
+        const emptyState = document.getElementById("emptyState");
+        const template = document.getElementById("chipTemplate");
+        const dareBtn = document.getElementById("dareBtn");
+        const randomPickBtn = document.getElementById("randomPickBtn");
+        const resultSection = document.getElementById("resultSection");
+        const selectedNameEl = document.getElementById("selectedName");
+        const dareTextEl = document.getElementById("dareText");
+
+        const dares = [
+          "Sing the chorus of your favorite song at full volume.",
+          "Do 10 jumping jacks while acting like a superhero.",
+          "Speak in rhymes until your next turn.",
+          "Share an embarrassing childhood story.",
+          "Let the group write a funny status update for you.",
+          "Do your best runway walk across the room.",
+          "Attempt to juggle three random objects.",
+          "Talk with an accent chosen by the group for five minutes.",
+          "Let someone draw a mustache on you with a washable marker.",
+          "Balance a book on your head and walk in a straight line.",
+          "Do an impression of someone in the room until someone guesses who it is.",
+          "Text someone a random emoji story crafted by the group.",
+          "Hold a plank position while reciting the alphabet backwards.",
+          "Allow the group to rearrange your hairstyle.",
+          "Make up a short rap about the person to your right."
+        ];
+
+        const state = {
+          names: [],
+          selectedIndex: null
+        };
+
+        function refreshUI() {
+          namesContainer.replaceChildren();
+
+          if (state.names.length === 0) {
+            emptyState.hidden = false;
+            return;
+          }
+
+          emptyState.hidden = true;
+
+          state.names.forEach((name, index) => {
+            const chip = template.content.firstElementChild.cloneNode(true);
+            chip.querySelector("span").textContent = name;
+            if (state.selectedIndex === index) {
+              chip.classList.add("selected");
+            }
+
+            chip.addEventListener("click", () => {
+              if (state.selectedIndex === index) {
+                state.selectedIndex = null;
+              } else {
+                state.selectedIndex = index;
+              }
+              refreshUI();
+            });
+
+            namesContainer.appendChild(chip);
+          });
+        }
+
+        function addName() {
+          const value = nameInput.value.trim();
+          if (!value) {
+            nameInput.focus();
+            return;
+          }
+
+          state.names.push(value);
+          state.selectedIndex = state.names.length - 1;
+          nameInput.value = "";
+          nameInput.focus();
+          refreshUI();
+        }
+
+        function randomIndex(max) {
+          return Math.floor(Math.random() * max);
+        }
+
+        function pickRandomName() {
+          if (state.names.length === 0) {
+            showToast("Add at least one name first!");
+            return;
+          }
+          state.selectedIndex = randomIndex(state.names.length);
+          refreshUI();
+          revealDare();
+        }
+
+        function revealDare() {
+          if (state.names.length === 0) {
+            showToast("Add some names before giving dares.");
+            return;
+          }
+
+          if (state.selectedIndex == null) {
+            showToast("Select someone to dare!");
+            return;
+          }
+
+          const name = state.names[state.selectedIndex];
+          const dare = dares[randomIndex(dares.length)];
+
+          selectedNameEl.textContent = name;
+          dareTextEl.textContent = dare;
+          resultSection.hidden = false;
+          resultSection.classList.remove("pop");
+          requestAnimationFrame(() => {
+            resultSection.classList.add("pop");
+          });
+        }
+
+        function handleEnter(event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            addName();
+          }
+        }
+
+        function showToast(message) {
+          const toast = document.createElement("div");
+          toast.textContent = message;
+          toast.style.position = "fixed";
+          toast.style.bottom = "32px";
+          toast.style.right = "32px";
+          toast.style.padding = "14px 20px";
+          toast.style.background = "#2d1b69";
+          toast.style.color = "#fff";
+          toast.style.borderRadius = "14px";
+          toast.style.boxShadow = "0 12px 24px rgba(45, 27, 105, 0.25)";
+          toast.style.zIndex = "1000";
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(10px)";
+          toast.style.transition = "opacity 160ms ease, transform 160ms ease";
+          document.body.appendChild(toast);
+          requestAnimationFrame(() => {
+            toast.style.opacity = "1";
+            toast.style.transform = "translateY(0)";
+          });
+          setTimeout(() => {
+            toast.style.opacity = "0";
+            toast.style.transform = "translateY(10px)";
+            toast.addEventListener(
+              "transitionend",
+              () => {
+                toast.remove();
+              },
+              { once: true }
+            );
+          }, 2200);
+        }
+
+        addBtn.addEventListener("click", addName);
+        nameInput.addEventListener("keydown", handleEnter);
+        dareBtn.addEventListener("click", revealDare);
+        randomPickBtn.addEventListener("click", pickRandomName);
+
+        // easter egg: prefill sample names on double-click of empty state
+        emptyState.addEventListener("dblclick", () => {
+          if (state.names.length > 0) return;
+          state.names = ["Alex", "Jordan", "Maya", "Sam"];
+          state.selectedIndex = 0;
+          refreshUI();
+        });
+
+        refreshUI();
+      })();
+    </script>
+  </body>
+</html>
